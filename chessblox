@@ -1,6 +1,11 @@
-local Players = game:GetService("Players")
+-- kay was here lol
+local Players = game:GetService("Players") 
 local RS = game:GetService("ReplicatedStorage")
 local ENV = (getgenv and getgenv()) or _G
+
+-- Opsional: isi dengan URL raw script ini (punyamu sendiri) supaya
+-- otomatis jalan lagi setelah teleport/pindah server. Kosongkan kalau tidak perlu.
+local RELOAD_URL = ""
 
 local CFG = {
 	QUICK = 0.15,
@@ -13,6 +18,7 @@ local CFG = {
 	LOSING = -150,
 	SAC = 2,
 	PONDER = true,
+	RETRY = 2, -- detik jeda sebelum mencoba start ulang
 }
 
 local VAL = { [0] = 0, 1, 3, 3, 5, 9, 0 }
@@ -34,6 +40,13 @@ ENV.__ChessHelperStop = function()
 	alive = false
 	if layer then layer:Destroy() end
 	if folder then folder:Destroy() end
+end
+
+if RELOAD_URL ~= "" then
+	local q = queue_on_teleport or (syn and syn.queue_on_teleport)
+	if q then
+		pcall(q, ('loadstring(game:HttpGet("%s"))()'):format(RELOAD_URL))
+	end
 end
 
 local function make(class, props, parent)
@@ -253,7 +266,8 @@ local function sameBoard(a, b)
 	return true
 end
 
-task.spawn(function()
+-- Inti script. Di-wrap supaya bisa dijalankan ulang oleh loop di bawah.
+local function main()
 	local mod = findModule("ReviewEngine")
 	if not mod then return warn("ChessHelper: ReviewEngine not found") end
 	local ok, RE = pcall(require, mod)
@@ -476,5 +490,16 @@ task.spawn(function()
 		end)
 		if not good then warn("ChessHelper: " .. tostring(err)) end
 		task.wait(0.15)
+	end
+end
+
+-- Loop utama: kalau main() berhenti/error (modul belum siap, game di-reset, dll),
+-- otomatis dicoba lagi sampai alive = false (ENV.__ChessHelperStop()).
+task.spawn(function()
+	while alive do
+		local ok, err = pcall(main)
+		if not ok then warn("ChessHelper: " .. tostring(err)) end
+		if not alive then break end
+		task.wait(CFG.RETRY)
 	end
 end)
