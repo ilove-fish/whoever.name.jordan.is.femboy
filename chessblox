@@ -1,4 +1,3 @@
--- kqy was here
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local ENV = (getgenv and getgenv()) or _G
@@ -26,12 +25,12 @@ local COLORS = {
 	brilliant = { Color3.fromRGB(27, 172, 166), "!!" },
 }
 
-if ENV.__FishhelperStop then pcall(ENV.__FishhelperStop) end
+if ENV.__ChessHelperStop then pcall(ENV.__ChessHelperStop) end
 
 local lp = Players.LocalPlayer
 local alive, layer, folder = true, nil, nil
 
-ENV.__FishhelperStop = function()
+ENV.__ChessHelperStop = function()
 	alive = false
 	if layer then layer:Destroy() end
 	if folder then folder:Destroy() end
@@ -256,14 +255,14 @@ end
 
 task.spawn(function()
 	local mod = findModule("ReviewEngine")
-	if not mod then return warn("Fishhelper: ReviewEngine not found") end
+	if not mod then return warn("ChessHelper: ReviewEngine not found") end
 	local ok, RE = pcall(require, mod)
-	if not ok then return warn("Fishhelper: ReviewEngine failed to load") end
+	if not ok then return warn("ChessHelper: ReviewEngine failed to load") end
 	local bm = findModule("OpeningBook")
 	local okb, book = pcall(function() return bm and require(bm) end)
 	if not okb then book = nil end
 	local api = lp:WaitForChild("PlayerGui"):WaitForChild("Board2DApi", 60)
-	if not api then return warn("Fishhelper: Board2DApi not found") end
+	if not api then return warn("ChessHelper: Board2DApi not found") end
 
 	local cur, nps = nil, 30000
 	local lastYield = os.clock()
@@ -338,11 +337,11 @@ task.spawn(function()
 		for i = 1, math.min(3, #list) do
 			local c = list[i]
 			if top.s - c.s <= CFG.NEAR then
-				local kind = "lol"
+				local kind = "best"
 				if c.s >= CFG.LOSING and top.s <= CFG.WINNING and top.s - c.s <= CFG.BRILLIANT_GAP and sacrifice(s, c) then
-					kind = "fishliant"
+					kind = "brilliant"
 				elseif i == 1 and list[2] and top.s - list[2].s >= CFG.GREAT_GAP then
-					kind = "ez"
+					kind = "great"
 				end
 				out[#out + 1] = {
 					f = c.f,
@@ -458,7 +457,7 @@ task.spawn(function()
 			end
 
 			local done, res = pcall(analyse, s, show, true)
-			if not done and res ~= STALE then warn("Fishhelper: " .. tostring(res)) end
+			if not done and res ~= STALE then warn("ChessHelper: " .. tostring(res)) end
 			if done or res ~= STALE then key = k end
 
 			if done and CFG.PONDER and s.turn ~= s.color and res and res[1] then
@@ -472,10 +471,10 @@ task.spawn(function()
 					ply = ply + 1,
 					last = { from = a.f, to = a.t },
 				}, function(l) guess.out = l end, false)
-				if ok2 then guess.done = true elseif e2 ~= STALE then warn("Fishhelper: " .. tostring(e2)) end
+				if ok2 then guess.done = true elseif e2 ~= STALE then warn("ChessHelper: " .. tostring(e2)) end
 			end
 		end)
-		if not good then warn("Fishhelper: " .. tostring(err)) end
+		if not good then warn("ChessHelper: " .. tostring(err)) end
 		task.wait(0.15)
 	end
 end)
