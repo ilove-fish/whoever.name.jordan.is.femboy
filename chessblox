@@ -26,12 +26,12 @@ local COLORS = {
 	brilliant = { Color3.fromRGB(27, 172, 166), "!!" },
 }
 
-if ENV.__ChessHelperStop then pcall(ENV.__ChessHelperStop) end
+if ENV.__FishhelperStop then pcall(ENV.__FishhelperStop) end
 
 local lp = Players.LocalPlayer
 local alive, layer, folder = true, nil, nil
 
-ENV.__ChessHelperStop = function()
+ENV.__FishhelperStop = function()
 	alive = false
 	if layer then layer:Destroy() end
 	if folder then folder:Destroy() end
